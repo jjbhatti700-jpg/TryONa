@@ -21,37 +21,6 @@ const Home = () => {
     }
   }, []);
 
-  const featuredCollections = [
-    {
-      id: 'casual',
-      name: 'Casual',
-      items: '120+ Items',
-      image: 'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=400&h=500&fit=crop',
-      hot: false,
-    },
-    {
-      id: 'formal',
-      name: 'Formal',
-      items: '85+ Items',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop',
-      hot: false,
-    },
-    {
-      id: 'traditional',
-      name: 'Traditional',
-      items: '200+ Items',
-      image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&h=500&fit=crop',
-      hot: false,
-    },
-    {
-      id: 'trending',
-      name: 'Trending',
-      items: 'New Arrivals',
-      image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&h=500&fit=crop',
-      hot: true,
-    },
-  ];
-
   const howItWorks = [
     {
       icon: Camera,
@@ -79,10 +48,7 @@ const Home = () => {
     <section className="py-12 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-[20px] font-bold text-gray-900 uppercase">{title}</h2>
-          
-          </div>
+          <h2 className="text-lg font-bold text-gray-900 uppercase">{title}</h2>
           <button
             onClick={() => navigate(`/gender/${gender}`)}
             className="text-sm font-medium text-gray-600 hover:text-black flex items-center gap-1"
@@ -129,9 +95,9 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-white" style={{ marginTop: '82px' }}>
       {/* Hero Section */}
-      <section className="relative h-[85vh] max-h-[800px] overflow-hidden">
+      <section className="relative h-[90vh] max-h-[850px] overflow-hidden">
         <img
-         src="https://i.ibb.co/wZg9BScS/2048.webp"
+          src="https://i.ibb.co/wZg9BScS/2048.webp"
           alt="Virtual Try-On Experience"
           className="w-full h-full object-cover"
         />
@@ -172,7 +138,7 @@ const Home = () => {
       </section>
 
       {/* How It Works Section */}
-      <section className="py-8 px-4 bg-white">
+      <section className="py-16 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">How It Works</h2>
           <p className="text-gray-500 mb-10">Get your perfect virtual fit in three simple steps.</p>
@@ -180,14 +146,14 @@ const Home = () => {
           <div className="grid md:grid-cols-3 gap-6">
             {howItWorks.map((item, idx) => (
               <div
-  key={idx}
-  onClick={() => navigate('/account')}
-  className="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow cursor-pointer"
->
-                <div className="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center mb-5">
-                  <item.icon size={24} className="text-yellow-600" />
+                key={idx}
+                onClick={() => navigate('/account')}
+                className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-shadow cursor-pointer"
+              >
+                <div className="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center mb-6">
+                  <item.icon size={28} className="text-yellow-600" />
                 </div>
-                <h3 className="font-bold text-lg text-gray-900 mb-2">{item.step}</h3>
+                <h3 className="font-bold text-lg text-gray-900 mb-3">{item.step}</h3>
                 <p className="text-gray-500 text-sm leading-relaxed">{item.description}</p>
               </div>
             ))}
@@ -195,24 +161,25 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Featured Collections Section */}
-   {/* Featured Collections Section */}
-<section className="py-10 px-4 bg-gray-50">
-  <div className="max-w-6xl mx-auto">
-    <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Featured Collections</h2>
-  </div>
-</section>
+      {/* Featured Collections Section - Heading Only */}
+      <section className="pt-10 pb-4 px-4 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Featured Collections</h2>
+        </div>
+      </section>
 
       {/* Men Products Section */}
-      <ProductSection title="Men" products={menProducts} gender="men" />
-
-      {/* Women Products Section */}
       <div className="bg-gray-50">
-        <ProductSection title="Women" products={womenProducts} gender="women" />
+        <ProductSection title="Men" products={menProducts} gender="men" />
       </div>
 
+      {/* Women Products Section */}
+      <ProductSection title="Women" products={womenProducts} gender="women" />
+
       {/* Kids Products Section */}
-      <ProductSection title="Kids" products={kidsProducts} gender="kids" />
+      <div className="bg-gray-50">
+        <ProductSection title="Kids" products={kidsProducts} gender="kids" />
+      </div>
     </div>
   );
 };

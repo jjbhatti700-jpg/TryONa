@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { getProductsByGender, heroSlides } from '../data/products';
+import { SlidersHorizontal } from 'lucide-react';
+import { getProductsByGender } from '../data/products';
 import Loading from '../components/Loading';
 import HeroCarousel from '../section/HeroSection';
 
@@ -10,6 +10,7 @@ const GenderView = ({ onGenderChange }) => {
   const { gender } = useParams();
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
 
   const filters = ['All', 'Winters', 'Summers', 'Formal', 'Casual', 'Playware'];
 
@@ -20,6 +21,7 @@ const GenderView = ({ onGenderChange }) => {
     return () => clearTimeout(timer);
   }, [gender, onGenderChange]);
 
+  // Get ALL products for this gender
   const products = getProductsByGender(gender);
   
   // Filter products
@@ -27,8 +29,16 @@ const GenderView = ({ onGenderChange }) => {
     ? products 
     : products.filter(p => p.subcategory === activeFilter.toLowerCase());
 
-  // Get first 4 products for display
-  const displayProducts = filteredProducts.slice(0, 4);
+  // Sort products
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortBy === 'price-low') {
+      return parseInt(a.currentPrice.replace(/\D/g, '')) - parseInt(b.currentPrice.replace(/\D/g, ''));
+    }
+    if (sortBy === 'price-high') {
+      return parseInt(b.currentPrice.replace(/\D/g, '')) - parseInt(a.currentPrice.replace(/\D/g, ''));
+    }
+    return 0;
+  });
 
   if (loading) {
     return <Loading onComplete={() => setLoading(false)} />;
@@ -48,14 +58,22 @@ const GenderView = ({ onGenderChange }) => {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-2xl font-bold text-gray-900 uppercase">{gender}</h2>
-              <p className="text-gray-500 text-sm">{filteredProducts.length} products</p>
+              <p className="text-gray-500 text-sm">{sortedProducts.length} products</p>
             </div>
-            <button
-              onClick={() => navigate(`/gender/${gender}/all`)}
-              className="text-sm font-medium text-gray-600 hover:text-black flex items-center gap-1"
-            >
-              View All <ArrowRight size={16} />
-            </button>
+            
+            {/* Sort */}
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal size={18} className="text-gray-500" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-black"
+              >
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+            </div>
           </div>
 
           {/* Filters */}
@@ -75,9 +93,9 @@ const GenderView = ({ onGenderChange }) => {
             ))}
           </div>
 
-          {/* Products Grid - 4 Products */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {displayProducts.map((product) => (
+          {/* Products Grid - ALL Products */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {sortedProducts.map((product) => (
               <button
                 key={product.id}
                 onClick={() => navigate(`/products/${product.id}`)}
@@ -104,7 +122,7 @@ const GenderView = ({ onGenderChange }) => {
             ))}
           </div>
 
-          {displayProducts.length === 0 && (
+          {sortedProducts.length === 0 && (
             <div className="text-center py-12">
               <p className="text-gray-500">No products found in this category.</p>
             </div>
