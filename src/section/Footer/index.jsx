@@ -65,7 +65,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-black text-white">
+    <footer className="bg-[#000000] text-white">
       {/* Newsletter */}
       <div className="bg-yellow-400 py-6">
         <div className="max-w-7xl mx-auto px-4">

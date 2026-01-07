@@ -129,7 +129,7 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-white" style={{ marginTop: '82px' }}>
       {/* Hero Section */}
-      <section className="relative h-[70vh] max-h-[600px] overflow-hidden">
+      <section className="relative h-[85vh] max-h-[800px] overflow-hidden">
         <img
          src="https://i.ibb.co/wZg9BScS/2048.webp"
           alt="Virtual Try-On Experience"
@@ -172,7 +172,7 @@ const Home = () => {
       </section>
 
       {/* How It Works Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-8 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">How It Works</h2>
           <p className="text-gray-500 mb-10">Get your perfect virtual fit in three simple steps.</p>
@@ -180,9 +180,10 @@ const Home = () => {
           <div className="grid md:grid-cols-3 gap-6">
             {howItWorks.map((item, idx) => (
               <div
-                key={idx}
-                className="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow"
-              >
+  key={idx}
+  onClick={() => navigate('/account')}
+  className="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow cursor-pointer"
+>
                 <div className="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center mb-5">
                   <item.icon size={24} className="text-yellow-600" />
                 </div>
