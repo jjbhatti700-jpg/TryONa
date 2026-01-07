@@ -1,0 +1,138 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ChevronLeft, SlidersHorizontal } from 'lucide-react';
+import { allProducts } from '../data/products';
+import Loading from '../components/Loading';
+
+const Featured = () => {
+  const navigate = useNavigate();
+  const { category } = useParams();
+  const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState('featured');
+
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, [category]);
+
+  // Map featured categories to product subcategories
+  const categoryMapping = {
+    casual: ['casual', 'summers'],
+    formal: ['formal'],
+    traditional: ['traditional', 'winters'],
+    trending: ['winters', 'summers'],
+    all: ['casual', 'formal', 'traditional', 'winters', 'summers', 'playware'],
+  };
+
+  const categoryTitles = {
+    casual: 'Casual Collection',
+    formal: 'Formal Collection',
+    traditional: 'Traditional Collection',
+    trending: 'Trending Now',
+    all: 'All Collections',
+  };
+
+  // Filter products based on category
+  const getFilteredProducts = () => {
+    const subcategories = categoryMapping[category] || categoryMapping.all;
+    return allProducts.filter(product => 
+      subcategories.includes(product.subcategory)
+    );
+  };
+
+  const filteredProducts = getFilteredProducts();
+
+  // Sort products
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortBy === 'price-low') {
+      return parseInt(a.currentPrice.replace(/\D/g, '')) - parseInt(b.currentPrice.replace(/\D/g, ''));
+    }
+    if (sortBy === 'price-high') {
+      return parseInt(b.currentPrice.replace(/\D/g, '')) - parseInt(a.currentPrice.replace(/\D/g, ''));
+    }
+    return 0;
+  });
+
+  if (loading) {
+    return <Loading onComplete={() => setLoading(false)} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-white" style={{ marginTop: '82px' }}>
+      {/* Header */}
+      <div className="border-b">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-black mb-3"
+          >
+            <ChevronLeft size={16} /> Back to Home
+          </button>
+          
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                {categoryTitles[category] || 'Featured Collections'}
+              </h1>
+              <p className="text-gray-500 text-sm">{sortedProducts.length} products</p>
+            </div>
+            
+            {/* Sort */}
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal size={18} className="text-gray-500" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-black"
+              >
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Products Grid */}
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+          {sortedProducts.map((product) => (
+            <button
+              key={product.id}
+              onClick={() => navigate(`/products/${product.id}`)}
+              className="group text-left"
+            >
+              <div className="relative aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden mb-3">
+                <img
+                  src={product.image}
+                  alt={product.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <span className="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                  50% OFF
+                </span>
+              </div>
+              <h3 className="text-sm font-medium text-gray-900 truncate group-hover:text-yellow-600">
+                {product.title}
+              </h3>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="font-bold text-gray-900">{product.currentPrice}</span>
+                <span className="text-xs text-gray-400 line-through">{product.originalPrice}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {sortedProducts.length === 0 && (
+          <div className="text-center py-16">
+            <p className="text-gray-500">No products found in this collection.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Featured;

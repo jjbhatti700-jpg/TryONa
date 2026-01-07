@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Header from './section/Header';
-import HeroCarousel from './section/HeroSection';
-import CategorySection from './section/CategorySection';
 import Footer from './section/Footer';
 import Cart from './components/Cart';
 import SearchBar from './components/SearchBar';
 import Loading from './components/Loading';
 
 // Pages
+import Home from './pages/Home';
+import GenderView from './pages/GenderView';
+import AllProducts from './pages/AllProducts';
+import Featured from './pages/Featured';
+import CategoryPage from './pages/CategoryPage';
 import ProductDetail from './pages/ProductDetail';
-import CategoryView from './pages/CategoryView';
-import SubcategoryView from './pages/SubcategoryView';
 import Checkout from './pages/Checkout';
 import Account from './pages/Account';
 import TryOn from './pages/TryOn';
@@ -47,7 +48,7 @@ const App = () => {
   useEffect(() => {
     if (!initialLoading) {
       setPageLoading(true);
-      const timer = setTimeout(() => setPageLoading(false), 400);
+      const timer = setTimeout(() => setPageLoading(false), 300);
       return () => clearTimeout(timer);
     }
   }, [location.pathname]);
@@ -89,27 +90,27 @@ const App = () => {
       <SearchBar isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <Routes>
-        {/* Home */}
-        <Route
-          path="/"
-          element={
-            <main>
-              <HeroCarousel activeGender={activeGender} />
-              <CategorySection gender={activeGender} title={activeGender.toUpperCase()} />
-            </main>
-          }
-        />
+        {/* Home Page - Virtual Try-On Landing */}
+        <Route path="/" element={<Home />} />
 
-        {/* Product Pages */}
-        <Route path="/gender/:gender" element={<CategoryView onGenderChange={handleGenderChange} />} />
-        <Route path="/gender/:gender/:season" element={<SubcategoryView />} />
+        {/* Gender Pages */}
+        <Route path="/gender/:gender" element={<GenderView onGenderChange={handleGenderChange} />} />
+        <Route path="/gender/:gender/all" element={<AllProducts />} />
+
+        {/* Featured Collections */}
+        <Route path="/featured/:category" element={<Featured />} />
+
+        {/* Category Page (Shirts, Jackets, etc.) */}
+        <Route path="/category/:gender/:type" element={<CategoryPage />} />
+
+        {/* Product Detail */}
         <Route path="/products/:productId" element={<ProductDetail onOpenCart={() => setCartOpen(true)} />} />
-        <Route path="/category/:gender/:category" element={<CategoryView onGenderChange={handleGenderChange} />} />
 
         {/* User Pages */}
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/account" element={<Account />} />
         <Route path="/tryon" element={<TryOn />} />
+        <Route path="/measurements" element={<Account />} />
 
         {/* Footer - Help Pages */}
         <Route path="/track-order" element={<TrackOrder />} />
@@ -133,32 +134,7 @@ const App = () => {
         <Route path="/cookies" element={<PrivacyPolicy />} />
 
         {/* Sale */}
-        <Route
-          path="/sale"
-          element={
-            <div className="min-h-screen bg-white" style={{ marginTop: '82px' }}>
-              <div className="bg-red-600 py-10 text-center text-white">
-                <h1 className="text-4xl md:text-5xl font-bold mb-2">SALE</h1>
-                <p className="text-lg">Up to 50% OFF on selected items</p>
-              </div>
-              <CategorySection gender="men" title="SALE - ALL ITEMS" />
-            </div>
-          }
-        />
-
-        {/* New Arrivals */}
-        <Route
-          path="/new-arrivals"
-          element={
-            <div className="min-h-screen bg-white" style={{ marginTop: '82px' }}>
-              <div className="bg-black py-10 text-center text-white">
-                <h1 className="text-4xl md:text-5xl font-bold mb-2">NEW ARRIVALS</h1>
-                <p className="text-gray-400">Fresh styles just dropped</p>
-              </div>
-              <CategorySection gender="women" title="NEW ARRIVALS" />
-            </div>
-          }
-        />
+        <Route path="/sale" element={<Featured category="all" />} />
 
         {/* 404 */}
         <Route

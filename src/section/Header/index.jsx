@@ -13,19 +13,22 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
 
   const cartCount = getTotalItems();
 
+  // Logo click - reload the website
   const handleLogoClick = () => {
-    navigate('/');
-    setMobileMenuOpen(false);
+    window.location.href = '/';
   };
 
   const handleGenderClick = (gender) => {
     onGenderChange?.(gender);
-    navigate('/');
+    navigate(`/gender/${gender}`);
     setHoveredGender(null);
   };
 
+  // Handle category/type click from dropdown menu
   const handleCategoryClick = (gender, category) => {
-    navigate(`/category/${gender}/${category.toLowerCase().replace(/\s*\/\s*/g, '-').replace(/\s+/g, '-')}`);
+    // Navigate to category page with gender and type
+    const type = category.toLowerCase().replace(/\s+/g, '-');
+    navigate(`/category/${gender}/${type}`);
     setMobileMenuOpen(false);
     setHoveredGender(null);
   };
@@ -56,7 +59,7 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
                 <Menu size={24} />
               </button>
 
-              {/* Logo */}
+              {/* Logo - Reloads website */}
               <button
                 onClick={handleLogoClick}
                 className="absolute left-1/2 -translate-x-1/2 md:relative md:left-0 md:translate-x-0"
@@ -86,7 +89,7 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
                       {data.label}
                     </button>
 
-                    {/* Dropdown Menu - Breakout/Outfitters Style */}
+                    {/* Dropdown Menu */}
                     {hoveredGender === gender && (
                       <div 
                         className="absolute top-full left-0 bg-white shadow-xl border-t border-gray-200 min-w-[600px] p-6 grid grid-cols-3 gap-8"
@@ -112,11 +115,9 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
 
                         {/* Clothing */}
                         <div>
-                          <h4 className="font-bold text-sm text-gray-400 mb-3 tracking-wider">
-                            {gender === 'kids' ? 'BOYS' : 'CLOTHING'}
-                          </h4>
+                          <h4 className="font-bold text-sm text-gray-400 mb-3 tracking-wider">CLOTHING</h4>
                           <ul className="space-y-2">
-                            {(data.clothing || data.boys)?.map((item, idx) => (
+                            {data.clothing?.map((item, idx) => (
                               <li key={idx}>
                                 <button
                                   onClick={() => handleCategoryClick(gender, item)}
@@ -129,13 +130,11 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
                           </ul>
                         </div>
 
-                        {/* Accessories / Girls */}
+                        {/* Accessories */}
                         <div>
-                          <h4 className="font-bold text-sm text-gray-400 mb-3 tracking-wider">
-                            {gender === 'kids' ? 'GIRLS' : 'ACCESSORIES'}
-                          </h4>
+                          <h4 className="font-bold text-sm text-gray-400 mb-3 tracking-wider">ACCESSORIES</h4>
                           <ul className="space-y-2">
-                            {(data.accessories || data.girls)?.map((item, idx) => (
+                            {data.accessories?.map((item, idx) => (
                               <li key={idx}>
                                 <button
                                   onClick={() => handleCategoryClick(gender, item)}
@@ -245,6 +244,14 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
                 {/* Expanded Subcategories */}
                 {expandedMenu === gender && (
                   <div className="bg-gray-50 pb-4">
+                    {/* View All */}
+                    <button
+                      onClick={() => { handleGenderClick(gender); setMobileMenuOpen(false); }}
+                      className="block w-full text-left px-6 py-2 text-sm font-semibold text-yellow-600"
+                    >
+                      View All {data.label}
+                    </button>
+
                     {/* Featured */}
                     <div className="px-6 py-2">
                       <p className="text-xs font-bold text-gray-400 mb-2 tracking-wider">FEATURED</p>
@@ -259,12 +266,10 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
                       ))}
                     </div>
 
-                    {/* Clothing / Boys */}
+                    {/* Clothing */}
                     <div className="px-6 py-2">
-                      <p className="text-xs font-bold text-gray-400 mb-2 tracking-wider">
-                        {gender === 'kids' ? 'BOYS' : 'CLOTHING'}
-                      </p>
-                      {(data.clothing || data.boys)?.map((item, idx) => (
+                      <p className="text-xs font-bold text-gray-400 mb-2 tracking-wider">CLOTHING</p>
+                      {data.clothing?.map((item, idx) => (
                         <button
                           key={idx}
                           onClick={() => handleCategoryClick(gender, item)}
@@ -275,12 +280,10 @@ const Header = ({ onOpenCart, onOpenSearch, activeGender, onGenderChange }) => {
                       ))}
                     </div>
 
-                    {/* Accessories / Girls */}
+                    {/* Accessories */}
                     <div className="px-6 py-2">
-                      <p className="text-xs font-bold text-gray-400 mb-2 tracking-wider">
-                        {gender === 'kids' ? 'GIRLS' : 'ACCESSORIES'}
-                      </p>
-                      {(data.accessories || data.girls)?.map((item, idx) => (
+                      <p className="text-xs font-bold text-gray-400 mb-2 tracking-wider">ACCESSORIES</p>
+                      {data.accessories?.map((item, idx) => (
                         <button
                           key={idx}
                           onClick={() => handleCategoryClick(gender, item)}

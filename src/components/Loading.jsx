@@ -26,19 +26,14 @@ const Loading = ({ onComplete }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white transition-opacity duration-500 ${
         fadeOut ? 'opacity-0' : 'opacity-100'
       }`}
     >
       {/* Logo Animation */}
       <div className="relative mb-8">
         <h1
-          className="text-5xl md:text-7xl font-black tracking-[0.3em] text-transparent bg-clip-text animate-pulse"
-          style={{
-            backgroundImage: 'linear-gradient(90deg, #FFD700, #FFA500, #FFD700)',
-            backgroundSize: '200% auto',
-            animation: 'shimmer 2s linear infinite',
-          }}
+          className="text-5xl md:text-7xl font-black tracking-[0.3em] text-black"
         >
           TRYONA
         </h1>
@@ -50,7 +45,7 @@ const Loading = ({ onComplete }) => {
       </div>
 
       {/* Progress bar */}
-      <div className="w-48 h-0.5 bg-gray-800 rounded-full overflow-hidden">
+      <div className="w-48 h-0.5 bg-gray-200 rounded-full overflow-hidden">
         <div
           className="h-full bg-gradient-to-r from-yellow-400 to-yellow-600 transition-all duration-100 ease-out"
           style={{ width: `${progress}%` }}
@@ -58,7 +53,7 @@ const Loading = ({ onComplete }) => {
       </div>
 
       {/* Loading text */}
-      <p className="mt-4 text-yellow-500 text-xs tracking-[0.5em] uppercase">
+      <p className="mt-4 text-gray-500 text-xs tracking-[0.5em] uppercase">
         {progress < 100 ? 'Loading...' : 'Welcome'}
       </p>
 
