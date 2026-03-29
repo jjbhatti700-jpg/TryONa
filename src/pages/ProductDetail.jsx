@@ -22,12 +22,9 @@ const ProductDetail = ({ onOpenCart }) => {
 
   // Get specific product images if available, otherwise generate from main image
   const getProductImages = () => {
-    // Check if we have specific detail images for this product
     if (productDetailImages[productId]) {
       return productDetailImages[productId];
     }
-    
-    // Otherwise, use the main product image repeated
     const mainImage = product?.image || `https://picsum.photos/seed/${productId}/400/500`;
     return [mainImage, mainImage, mainImage, mainImage];
   };
@@ -61,18 +58,29 @@ const ProductDetail = ({ onOpenCart }) => {
     setLoading(true);
     setSelectedSize('');
     setSelectedImage(0);
+    window.scrollTo(0, 0); // Scroll to top
     const timer = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(timer);
   }, [productId]);
 
+  // Check if selected size is in stock
   const getSelectedSizeInfo = () => {
     if (!selectedSize) return null;
     return sizes.find(s => s.label === selectedSize);
   };
 
+  const isSelectedSizeInStock = () => {
+    const sizeInfo = getSelectedSizeInfo();
+    return sizeInfo ? sizeInfo.available : true; // Default true if no size selected
+  };
+
   const handleAddToCart = () => {
     if (!selectedSize) {
       alert('Please select a size');
+      return;
+    }
+    // Don't add if out of stock
+    if (!isSelectedSizeInStock()) {
       return;
     }
     addToCart({ ...product, size: selectedSize, quantity });
@@ -85,11 +93,23 @@ const ProductDetail = ({ onOpenCart }) => {
       alert('Please select a size');
       return;
     }
+    // Don't proceed if out of stock
+    if (!isSelectedSizeInStock()) {
+      return;
+    }
     addToCart({ ...product, size: selectedSize, quantity });
     navigate('/checkout');
   };
 
   const handleTryOn = () => {
+    if (!selectedSize) {
+      alert('Please select a size');
+      return;
+    }
+    // Don't proceed if out of stock
+    if (!isSelectedSizeInStock()) {
+      return;
+    }
     navigate('/tryon', { state: { product } });
   };
 
@@ -109,6 +129,9 @@ const ProductDetail = ({ onOpenCart }) => {
       </div>
     );
   }
+
+  // Check if buttons should be disabled (out of stock selected)
+  const isOutOfStock = selectedSize && !isSelectedSizeInStock();
 
   return (
     <div className="min-h-screen bg-white" style={{ marginTop: '82px' }}>
@@ -215,28 +238,20 @@ const ProductDetail = ({ onOpenCart }) => {
               <div className="flex flex-wrap gap-2">
                 {sizes.map((size) => (
                   <button
-                    key={size.label}
-                    onClick={() => size.available && setSelectedSize(size.label)}
-                    disabled={!size.available}
-                    className={`w-12 h-10 text-sm font-medium rounded border transition-all ${
-                      selectedSize === size.label
-                        ? 'bg-black text-white border-black'
-                        : size.available
-                        ? 'bg-white text-gray-700 border-gray-300 hover:border-black'
-                        : 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed line-through'
-                    }`}
-                  >
-                    {size.label}
-                  </button>
+  key={size.label}
+  onClick={() => setSelectedSize(size.label)}
+  className={`w-12 h-10 text-sm font-medium rounded border transition-all ${
+    selectedSize === size.label
+      ? 'bg-black text-white border-black'
+      : size.available
+      ? 'bg-white text-gray-700 border-gray-300 hover:border-black'
+      : 'bg-gray-100 text-gray-400 border-gray-200 opacity-50'
+  }`}
+>
+  {size.label}
+</button>
                 ))}
               </div>
-              
-              {/* Stock Status */}
-              {selectedSize && (
-                <p className={`text-xs mt-2 ${getSelectedSizeInfo()?.available ? 'text-green-600' : 'text-red-500'}`}>
-                  {getSelectedSizeInfo()?.available ? '✓ In Stock' : '✗ Out of Stock'}
-                </p>
-              )}
             </div>
 
             {/* Quantity */}
@@ -255,22 +270,42 @@ const ProductDetail = ({ onOpenCart }) => {
 
             {/* Action Buttons */}
             <div className="space-y-2 mb-6">
+              {/* ADD TO CART / OUT OF STOCK Button */}
               <button
                 onClick={handleAddToCart}
-                className="w-full py-3 bg-black text-white text-sm font-semibold rounded hover:bg-gray-800 transition-colors"
+                disabled={isOutOfStock}
+                className={`w-full py-3 text-sm font-semibold rounded transition-colors ${
+                  isOutOfStock
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60'
+                    : 'bg-black text-white hover:bg-gray-800'
+                }`}
               >
-                ADD TO CART
+                {isOutOfStock ? 'OUT OF STOCK' : 'ADD TO CART'}
               </button>
+              
               <div className="flex gap-2">
+                {/* TRY ON Button */}
                 <button
                   onClick={handleTryOn}
-                  className="flex-1 py-3 bg-yellow-400 text-black text-sm font-semibold rounded hover:bg-yellow-500 transition-colors"
+                  disabled={isOutOfStock}
+                  className={`flex-1 py-3 text-sm font-semibold rounded transition-colors ${
+                    isOutOfStock
+                      ? 'bg-gray-200 text-gray-400 cursor-not-allowed opacity-60'
+                      : 'bg-yellow-400 text-black hover:bg-yellow-500'
+                  }`}
                 >
                   TRY ON
                 </button>
+                
+                {/* BUY NOW Button */}
                 <button
                   onClick={handleBuyNow}
-                  className="flex-1 py-3 border-2 border-black text-black text-sm font-semibold rounded hover:bg-gray-100 transition-colors"
+                  disabled={isOutOfStock}
+                  className={`flex-1 py-3 text-sm font-semibold rounded transition-colors ${
+                    isOutOfStock
+                      ? 'border-2 border-gray-300 text-gray-400 cursor-not-allowed opacity-60'
+                      : 'border-2 border-black text-black hover:bg-gray-100'
+                  }`}
                 >
                   BUY NOW
                 </button>

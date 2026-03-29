@@ -28,6 +28,17 @@ import ShippingReturns from './pages/ShippingReturns';
 import TrackOrder from './pages/TrackOrder';
 import StoreLocator from './pages/StoreLocator';
 
+// Scroll to top when route changes
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  
+  return null;
+};
+
 const App = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,6 +79,8 @@ const App = () => {
 
   return (
     <div className="relative min-h-screen bg-white text-gray-900" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <ScrollToTop />
+      
       {pageLoading && (
         <div className="fixed inset-0 bg-white z-[9998] flex items-center justify-center">
           <h1 className="text-2xl font-black tracking-[0.2em] text-black animate-pulse">TRYONA</h1>
